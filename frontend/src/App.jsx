@@ -8,8 +8,9 @@ import ChargerGrid from './components/ChargerGrid';
 import AnalyticsCharts from './components/AnalyticsCharts';
 import ActiveSessionsTable from './components/ActiveSessionsTable';
 import SmartSchedulerModal from './components/SmartSchedulerModal';
+import LoginPage from './components/LoginPage';
 import {
-  Sun, Wind, Battery, Zap, Activity, Leaf, AlertTriangle, Calendar, RefreshCw
+  Sun, Wind, Battery, Zap, Activity, Leaf, AlertTriangle, Calendar, RefreshCw, LogIn, Lock
 } from 'lucide-react';
 
 export default function App() {
@@ -20,9 +21,22 @@ export default function App() {
   const [analytics, setAnalytics] = useState({});
   const [alerts, setAlerts] = useState([]);
   const [showScheduler, setShowScheduler] = useState(false);
+  const [showLoginPage, setShowLoginPage] = useState(false);
   const [activeTab, setActiveTab] = useState('dashboard');
   const [loading, setLoading] = useState(true);
   const [lastRefresh, setLastRefresh] = useState(new Date());
+
+  // User Authentication State
+  const [currentUser, setCurrentUser] = useState(() => {
+    const saved = localStorage.getItem('voltgreen_user');
+    return saved ? JSON.parse(saved) : {
+      id: 2,
+      username: 'operator',
+      email: 'operator@greenenergy.io',
+      full_name: 'Marcus Vance',
+      role: 'operator'
+    };
+  });
 
   const fetchAll = useCallback(async () => {
     try {
@@ -50,18 +64,26 @@ export default function App() {
 
   useEffect(() => {
     fetchAll();
-    // Auto-refresh every 30 seconds
     const interval = setInterval(fetchAll, 30000);
     return () => clearInterval(interval);
   }, [fetchAll]);
+
+  const handleLoginSuccess = (user) => {
+    setCurrentUser(user);
+    localStorage.setItem('voltgreen_user', JSON.stringify(user));
+    setShowLoginPage(false);
+  };
+
+  const handleLogout = () => {
+    setCurrentUser(null);
+    localStorage.removeItem('voltgreen_user');
+  };
 
   const solar = energy.solar_generation ?? 320;
   const wind = energy.wind_generation ?? 165;
   const battery = energy.battery_level ?? 78;
   const consumption = energy.total_consumption ?? 360;
   const evLoad = energy.ev_charging_load_kw ?? 295;
-  const gridExport = energy.grid_export_kw ?? 80;
-  const greenTotal = solar + wind;
   const greenUtil = analytics.green_utilization_percent ?? 96.2;
 
   const tabs = [
@@ -69,11 +91,26 @@ export default function App() {
     { key: 'chargers', label: '🚗 EV Chargers' },
     { key: 'sessions', label: '🔌 Sessions' },
     { key: 'analytics', label: '📊 Analytics' },
+    { key: 'auth', label: '🔑 Login / Account' }
   ];
+
+  if (showLoginPage) {
+    return (
+      <LoginPage
+        onLoginSuccess={handleLoginSuccess}
+        onCancel={() => setShowLoginPage(false)}
+      />
+    );
+  }
 
   return (
     <div className="app-container">
-      <Navbar alerts={alerts} />
+      <Navbar
+        alerts={alerts}
+        currentUser={currentUser}
+        onOpenLogin={() => setShowLoginPage(true)}
+        onLogout={handleLogout}
+      />
 
       {/* Tab Navigation */}
       <div style={{
@@ -83,18 +120,26 @@ export default function App() {
         padding: '0 24px',
         display: 'flex',
         alignItems: 'center',
-        justifyContent: 'space-between'
+        justifyContent: 'space-between',
+        flexWrap: 'wrap',
+        gap: 10
       }}>
         <div style={{ display: 'flex', gap: 4 }}>
           {tabs.map(tab => (
             <button
               key={tab.key}
-              onClick={() => setActiveTab(tab.key)}
+              onClick={() => {
+                if (tab.key === 'auth') {
+                  setShowLoginPage(true);
+                } else {
+                  setActiveTab(tab.key);
+                }
+              }}
               style={{
-                background: activeTab === tab.key ? 'rgba(16,185,129,0.12)' : 'transparent',
+                background: activeTab === tab.key && tab.key !== 'auth' ? 'rgba(16,185,129,0.12)' : 'transparent',
                 border: 'none',
-                borderBottom: `2px solid ${activeTab === tab.key ? '#10b981' : 'transparent'}`,
-                color: activeTab === tab.key ? '#34d399' : 'var(--text-muted)',
+                borderBottom: `2px solid ${activeTab === tab.key && tab.key !== 'auth' ? '#10b981' : 'transparent'}`,
+                color: activeTab === tab.key && tab.key !== 'auth' ? '#34d399' : 'var(--text-muted)',
                 padding: '12px 18px',
                 cursor: 'pointer',
                 fontFamily: 'var(--font-sans)',
@@ -129,7 +174,7 @@ export default function App() {
               borderTopColor: '#10b981',
               animation: 'spin 0.8s linear infinite'
             }} />
-            <span style={{ color: 'var(--text-secondary)' }}>Loading platform data...</span>
+            <span style={{ color: 'var(--text-secondary)' }}>Loading platform telemetry...</span>
             <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
           </div>
         ) : (
@@ -166,7 +211,6 @@ export default function App() {
             {/* ── SESSIONS TAB ── */}
             {activeTab === 'sessions' && (
               <>
-                {/* Summary Strip */}
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14, marginBottom: 8 }}>
                   <MetricCard icon={Activity} label="Active Sessions" value={sessions.length} color="cyan" />
                   <MetricCard icon={Zap} label="Energy Today" value={analytics.renewable_energy_generated_kwh ?? 485} unit="kWh" color="green" />
