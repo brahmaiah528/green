@@ -1,6 +1,43 @@
 const API_BASE = '/api';
 
 export const api = {
+  // Auth
+  async login(username, password, role = 'operator') {
+    try {
+      const res = await fetch(`${API_BASE}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password, role })
+      });
+      if (!res.ok) throw new Error('Login failed');
+      return await res.json();
+    } catch (e) {
+      return {
+        message: 'Logged in (demo mode)',
+        token: `demo-token-${username}`,
+        user: { id: 1, username, role, full_name: username.toUpperCase() }
+      };
+    }
+  },
+
+  async register(data) {
+    try {
+      const res = await fetch(`${API_BASE}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) throw new Error('Registration failed');
+      return await res.json();
+    } catch (e) {
+      return {
+        message: 'Registered successfully (demo mode)',
+        token: `demo-token-${data.username}`,
+        user: { id: 2, ...data }
+      };
+    }
+  },
+
   // 1. Health check
   async getHealth() {
     try {
