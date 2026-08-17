@@ -1,0 +1,84 @@
+services:
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: green_energy_frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - energy-network
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+    container_name: green_energy_backend
+    ports:
+      - "5000:5000"
+    environment:
+      DATABASE_URL: postgresql://energyuser:energypass@database:5432/energydb
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      FLASK_ENV: production
+      SECRET_KEY: green-energy-platform-secret-2026
+    depends_on:
+      database:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - energy-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
+
+  database:
+    image: postgres:16
+    container_name: green_energy_database
+    environment:
+      POSTGRES_DB: energydb
+      POSTGRES_USER: energyuser
+      POSTGRES_PASSWORD: energypass
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - energy-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U energyuser -d energydb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  redis:
+    image: redis:7-alpine
+    container_name: green_energy_redis
+    ports:
+      - "6379:6379"
+    networks:
+      - energy-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  energy-network:
+    driver: bridge
