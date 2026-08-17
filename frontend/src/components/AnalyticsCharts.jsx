@@ -117,7 +117,7 @@ export default function AnalyticsCharts({ history = [], analytics = {} }) {
             <div style={{ fontWeight: 800, color: '#fbbf24', fontFamily: 'var(--font-heading)', fontSize: '1rem' }}>{solarPct}%</div>
           </div>
           <div style={{ background: 'rgba(168,85,247,0.06)', borderRadius: 10, padding: '10px 12px' }}>
-            <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginBottom: 2' }}>Sessions Today</div>
+            <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginBottom: 2 }}>Sessions Today</div>
             <div style={{ fontWeight: 800, color: '#c084fc', fontFamily: 'var(--font-heading)', fontSize: '1rem' }}>{analytics.charging_sessions_today || 146}</div>
           </div>
           <div style={{ background: 'rgba(6,182,212,0.06)', borderRadius: 10, padding: '10px 12px' }}>
