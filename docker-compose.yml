@@ -5,7 +5,7 @@ services:
       context: ./frontend
     container_name: green_energy_frontend
     ports:
-      - "3000:80"
+      - "3080:80"
     depends_on:
       backend:
         condition: service_healthy
@@ -18,7 +18,7 @@ services:
       context: ./backend
     container_name: green_energy_backend
     ports:
-      - "5000:5000"
+      - "5050:5000"
     environment:
       DATABASE_URL: postgresql://energyuser:energypass@database:5432/energydb
       REDIS_HOST: redis

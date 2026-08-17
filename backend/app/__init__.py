@@ -42,3 +42,6 @@ def create_app(test_config=None):
             print(f"Database initialization notice: {e}")
 
     return app
+
+# Default app instance for WSGI runners
+app = create_app()
