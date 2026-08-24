@@ -114,7 +114,7 @@ export default function App() {
 
       {/* Tab Navigation */}
       <div style={{
-        background: 'rgba(10,14,23,0.8)',
+        background: 'rgba(15,23,42,0.9)',
         backdropFilter: 'blur(16px)',
         borderBottom: '1px solid rgba(255,255,255,0.05)',
         padding: '0 24px',
@@ -136,7 +136,7 @@ export default function App() {
                 }
               }}
               style={{
-                background: activeTab === tab.key && tab.key !== 'auth' ? 'rgba(16,185,129,0.12)' : 'transparent',
+                background: activeTab === tab.key && tab.key !== 'auth' ? 'rgba(59,130,246,0.20)' : 'transparent',
                 border: 'none',
                 borderBottom: `2px solid ${activeTab === tab.key && tab.key !== 'auth' ? '#10b981' : 'transparent'}`,
                 color: activeTab === tab.key && tab.key !== 'auth' ? '#34d399' : 'var(--text-muted)',
