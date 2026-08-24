@@ -114,7 +114,7 @@ export default function App() {
 
       {/* Tab Navigation */}
       <div style={{
-        background: 'rgba(15,23,42,0.9)',
+        background: 'rgba(245, 241, 239, 0.9)',
         backdropFilter: 'blur(16px)',
         borderBottom: '1px solid rgba(255,255,255,0.05)',
         padding: '0 24px',

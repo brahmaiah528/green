@@ -63,7 +63,7 @@ body {
   background: var(--bg-primary);
 }
 ::-webkit-scrollbar-thumb {
-  background: #334155;
+  : #334155;
   border-radius: var(--radius-full);
 }
 ::-webkit-scrollbar-thumb:hover {
